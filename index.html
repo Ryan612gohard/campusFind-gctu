@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">     
+<head>
+    <meta charset="utf-8">
+   <meta name="viewport" content ="width=device-width,initial-scale=1.0">
+    <title>CampusFind | GCTU Lost and Found</title>
+    <link rel="stylesheet" href="style.css">
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" defer></script>
+<script src="supabase-config.js" defer></script>
+    <script src="script.js" defer></script>
+</head>
+
+<body>
+<header>
+    <h2>CampusFind</h2>
+
+    <nav aria-label="Primary Navigation">
+        <a href="index.html">Home</a>
+        <a href="#browse">Browse Items</a>
+        <a href="#report">Report Item</a>
+        <a href="login.html" id="loginLink">Login</a>
+        <a href="registration.html" id="registerLink">Register</a>
+        <a href="#" id="logoutLink" style="display: none;">LogOut</a>
+    </nav>
+</header>
+    <section class="hero">
+        <h1 class="lost">Lost Something On Campus Find It Here</h1>
+        <p class="lost">Campus Find helps GCTU students  and staff report,find and recover lost belongings</p>
+
+        <a href="#browse" >Browse Items</a>
+        <a href="#report">Report An Item</a>
+    </section>
+
+    <section id="browse">
+<h2>Recently Reported Items</h2>
+<p>Browse Items Lost or Found Around Gctu.</p>
+<div class="search-area">
+    <input type="text" id="searchInput" placeholder="Search For An Item.." onkeydown="if(event.key === 'Enter') searchItems()">
+    <select id="itemFilter">
+        <option value="all">All Items</option>
+        <option value="lost">Lost Items</option>
+        <option value="found">Found Items</option>
+    </select>
+    <button onclick="searchItems()">Search</button>
+
+    <button onclick="clearSearch()">Clear Search</button>
+</div>
+<div class="items">
+
+    <div class="item-card">
+<h3>Lost Items</h3>
+<p>View Items Reported Lost or Missing On Campus</p>
+<a href="#browse" onclick="viewLostItems()"> View Lost Items</a>
+    </div>
+    <div class="item-card">
+        <h3>Found Items</h3>
+        <p>View Items Reported Found By Others.</p>
+        <a href="#browse" onclick="viewFoundItems()"> View Found Items</a>
+    </div>
+</div>
+        <div id="itemsList">
+
+<div class="item" data-type="lost">
+                <h3>Black Backpack</h3>
+                 <p>Description: Black school backpack with three compartments.</p>
+                <p>Location:GCTU Library</p>
+                <p>Status:Lost</p>
+                <p>Date Reported:8th december 2026</p>
+            </div>
+
+
+            <div class="item" data-type="found">
+                <h3>Samsung Phones</h3>
+                <p>Description: Samsung smartphone with a black phone case.</p>
+                <p>Location:GCTU Cafeteria</p>
+                <p>Status:Found</p>
+                <p>Date Reported:8th december 2026</p>
+            </div>
+
+
+            <div class="item" data-type="lost">
+                <h3>Student Id Card</h3>
+                 <p>Description: GCTU student identification card.</p>
+                <p>Location:Main Campus</p>
+                <p>Status:Lost</p>
+                <p>Date Reported:8th december 2026</p>
+            </div>
+
+        </div>
+       
+    </section>
+
+
+    <section id="report">
+        <h2>Report An Item</h2>
+        <p>Have You Lost or Found Something On Campus</p>
+        <div class="report-options">
+            <div class="item-card">
+<h3>Report Lost Items</h3>
+<p>Tell The Campus Community About Something you lost</p>
+<a href="login.html">Submit Report</a>
+            </div>
+
+<div class="item-card">
+<h3>Report Found Items</h3>
+<p>Help Someone Recover An Item You Found</p>
+<a href="login.html">Report Item</a>
+ 
+</div>
+        </div>
+        <h2>Submit an Item Report</h2>
+        <form id="reportForm" onsubmit="addItem(event)">
+            <label for="itemName">ItemName</label>
+            <input type="text" id="itemName" placeholder="Enter Item Name" required>
+
+
+         <label for="itemDescription">Item Description</label>
+         <textarea id="itemDescription" placeholder="Describe the Item" required></textarea>
+
+
+         <label for="itemLocation">Location</label>
+         <input type="text" id="itemLocation" placeholder="Where Did you Last See The Item" required>
+        
+         <label for="itemType">Report Type</label>
+         <select id="itemType" required>
+         <option value="">Select Report Type</option>
+         <option value="lost">Lost Item </option>
+         <option value="found">Found Item</option>
+        </select>
+        <label for="itemImage">Item Photo (optional)</label>
+<input type="file" id="itemImage" accept="image/png,image/jpeg,image/webp">
+        <button type="submit">Submit Report</button>
+         <p id="formMessage" aria-live="polite"></p>
+        </form>
+  </section>
+
+
+    <section id="about">
+    <h2>About CampusFind</h2>
+
+    <p>
+        CampusFind is a lost and found platform created
+        for the Ghana Communication Technology University
+        community. It provides a simple way for students,
+        lecturers and staff to report missing belongings
+        and help others recover found items.
+    </p>
+</section>
+<footer>
+<p>&copy; 2026 CampusFind | GCTU Lost And Found System</p>
+<p>Helping The GCTU Community Recover Lost Belongings</p>
+
+
+</footer>
+</body>
+</html>
