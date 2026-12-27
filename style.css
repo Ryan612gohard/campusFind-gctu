@@ -298,3 +298,66 @@ button:disabled{
 #registerForm .password-box button.eye-btn.is-visible svg.icon-eye-off {
     display: block;
 }
+*, *::before, *::after {
+  box-sizing: border-box;
+}
+
+html, body {
+  max-width: 100%;
+  overflow-x: hidden;
+}
+
+img {
+  max-width: 100%;
+  height: auto;
+}
+
+input, select, textarea, button {
+  font-size: 16px;
+}
+
+button, .btn, nav a {
+  min-height: 44px;
+}
+
+@media (max-width: 768px) {
+  body {
+    padding: 0;
+  }
+
+  nav, header {
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    padding: 0.75rem 1rem;
+  }
+
+  .container, main {
+    width: 100%;
+    padding: 1rem;
+  }
+
+  .items-grid, .cards-grid, #items-list {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 1rem;
+  }
+
+  form {
+    width: 100%;
+    padding: 1rem;
+  }
+
+  .search-bar, .filter-buttons, .filters {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0.5rem;
+  }
+}
+
+@media (min-width: 769px) and (max-width: 1024px) {
+  .items-grid, .cards-grid, #items-list {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 1rem;
+  }
+}
