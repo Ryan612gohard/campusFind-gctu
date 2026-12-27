@@ -1,6 +1,7 @@
 let currentUser = null;
 let isSubmitting = false;
 let pendingDeleteId = null;
+let loadedItems = [];
 
 async function initAuth() {
     const { data: { session } } = await supabaseClient.auth.getSession();
@@ -33,37 +34,137 @@ async function initAuth() {
     await loadItems();
 }
 
-function searchItems() {
-    const searchText = document.getElementById("searchInput").value.trim().toLowerCase();
-    const filter = document.getElementById("itemFilter").value;
-    const items = document.getElementsByClassName("item");
+function escapeHtml(value) {
+    return String(value)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+}
 
-    for (let i = 0; i < items.length; i++) {
-        const text = items[i].innerText.toLowerCase();
-        const type = items[i].getAttribute("data-type");
-        const matchesText = text.includes(searchText);
-        const matchesType = filter === "all" || filter === type;
+function normalizeSearchText(value) {
+    return String(value || "")
+        .toLowerCase()
+        .replace(/[^a-z0-9\s]/g, " ")
+        .replace(/\b(a|an|the)\b/g, " ")
+        .replace(/\s+/g, " ")
+        .trim();
+}
 
-        items[i].style.display = matchesText && matchesType ? "block" : "none";
+function isOneTypoAway(a, b) {
+    if (Math.abs(a.length - b.length) > 1) return false;
+    let i = 0, j = 0, edits = 0;
+
+    while (i < a.length && j < b.length) {
+        if (a[i] === b[j]) {
+            i++;
+            j++;
+        } else {
+            edits++;
+            if (edits > 1) return false;
+            if (a.length > b.length) i++;
+            else if (b.length > a.length) j++;
+            else { i++; j++; }
+        }
+    }
+    return edits + (a.length - i) + (b.length - j) <= 1;
+}
+
+function matchesSearchQuery(item, rawQuery) {
+    const query = normalizeSearchText(rawQuery);
+    if (!query) return true;
+
+    const searchableText = normalizeSearchText([
+        item.title,
+        item.name,
+        item.description,
+        item.location,
+        item.type,
+        item.status
+    ].filter(Boolean).join(" "));
+
+    if (searchableText.includes(query)) return true;
+
+    const itemWords = searchableText.split(" ").filter(Boolean);
+    const queryWords = query.split(" ").filter(Boolean);
+
+    return queryWords.every((qWord) =>
+        itemWords.some((iWord) =>
+            iWord.includes(qWord) ||
+            (qWord.length >= 4 && isOneTypoAway(qWord, iWord))
+        )
+    );
+}
+
+function renderEmptyState(searchText, filter) {
+    const itemsList = document.getElementById("itemsList");
+    if (!itemsList) return;
+
+    const cleanQuery = (searchText || "").trim();
+    const filterLabel = filter && filter !== "all" ? ` (${filter})` : "";
+    const message = cleanQuery
+        ? `No item matching "${escapeHtml(cleanQuery)}"${escapeHtml(filterLabel)} exists right now.`
+        : `No items${escapeHtml(filterLabel)} have been reported yet.`;
+
+    itemsList.innerHTML = `
+        <div class="empty-state" role="status">
+            <h3>Item doesn't exist</h3>
+            <p>${message} Try another keyword, check the spelling, or clear your filters.</p>
+            <button type="button" id="resetSearchBtn">Clear search &amp; filters</button>
+        </div>
+    `;
+
+    const resetBtn = document.getElementById("resetSearchBtn");
+    if (resetBtn) {
+        resetBtn.addEventListener("click", clearSearch);
     }
 }
 
-function clearSearch() {
-    document.getElementById("searchInput").value = "";
-    document.getElementById("itemFilter").value = "all";
+function searchItems() {
+    const searchInput = document.getElementById("searchInput");
+    const filterSelect = document.getElementById("itemFilter");
+    const itemsList = document.getElementById("itemsList");
+    if (!itemsList) return;
+
+    const searchText = searchInput ? searchInput.value.trim() : "";
+    const filter = filterSelect ? filterSelect.value : "all";
+
+    const filteredItems = loadedItems.filter((item) => {
+        const matchesType = filter === "all" || filter === item.type;
+        return matchesType && matchesSearchQuery(item, searchText);
+    });
+
+    itemsList.innerHTML = "";
+
+    if (filteredItems.length === 0) {
+        renderEmptyState(searchText, filter);
+        return;
+    }
+
+    for (let i = 0; i < filteredItems.length; i++) {
+        displayItem(filteredItems[i]);
+    }
+}
+
+function setFilterAndSearch(type) {
+    const searchInput = document.getElementById("searchInput");
+    const filterSelect = document.getElementById("itemFilter");
+    if (searchInput) searchInput.value = "";
+    if (filterSelect) filterSelect.value = type;
     searchItems();
+}
+
+function clearSearch() {
+    setFilterAndSearch("all");
 }
 
 function viewLostItems() {
-    document.getElementById("searchInput").value = "";
-    document.getElementById("itemFilter").value = "lost";
-    searchItems();
+    setFilterAndSearch("lost");
 }
 
 function viewFoundItems() {
-    document.getElementById("searchInput").value = "";
-    document.getElementById("itemFilter").value = "found";
-    searchItems();
+    setFilterAndSearch("found");
 }
 
 async function addItem(event) {
@@ -227,11 +328,6 @@ function displayItem(item) {
 }
 
 async function loadItems() {
-    const displayedItems = document.getElementsByClassName("saved-item");
-    while (displayedItems.length > 0) {
-        displayedItems[0].remove();
-    }
-
     const { data, error } = await supabaseClient
         .from("items")
         .select("*")
@@ -242,9 +338,8 @@ async function loadItems() {
         return;
     }
 
-    for (let i = 0; i < data.length; i++) {
-        displayItem(data[i]);
-    }
+    loadedItems = data || [];
+    searchItems();
 }
 
 async function deleteItem(id, buttonEl) {

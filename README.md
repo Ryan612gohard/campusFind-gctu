@@ -38,5 +38,5 @@ A web-based lost-and-found platform built for **Ghana Communication Technology U
 Serve the project folder with a local static server (for example, VS Code Live Server) and open `index.html`.
 
 ## Notes & Limitations
-- Email confirmation is turned off during local testing.
+- **Email confirmation:** Disabled in Supabase Auth so users can sign up and log in immediately without waiting for a verification email.
 - Client-side Supabase configuration uses a publishable key; security relies on RLS policies.
